@@ -9,9 +9,8 @@
   'use strict';
 
   // 外部BGMファイル(assets/audio/bgm_*.mp3)の読み込み有効化フラグ
-  // false の間は HTTP リクエストを一切発生させず SPC700風プロシージャル和風BGMを標準演奏する
-  // 将来 mp3 ファイルを配置したら true に切り替えるだけで外部BGM＋クロスフェードが有効になる
-  const ENABLE_EXTERNAL_BGM_FILES = false;
+  // Lyria 生成の48kHzステレオMP3（4曲）をクロスフェード再生する（読込失敗時はプロシージャルへ自動フォールバック）
+  const ENABLE_EXTERNAL_BGM_FILES = true;
 
   const DEFAULT_STORAGE_KEY = 'SHOGI_DOJO_AUDIO_V1';
   const DEFAULT_CROSSFADE_MS = 900;

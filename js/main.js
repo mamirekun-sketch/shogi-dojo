@@ -1523,8 +1523,8 @@
     gameOver = false;
 
     const lvInfo = AI_LEVELS[lv] || AI_LEVELS[1] || { icon: '🐣', name: 'ひよこ', rank: 'ようちえん' };
-    const cpuLabel = document.getElementById('cpuNameLabel');
-    if (cpuLabel) cpuLabel.textContent = `${lvInfo.icon} Lv.${lv} ${lvInfo.name}(${lvInfo.rank})`;
+    const cpuLabel = document.getElementById('cpuNameLabel') || document.getElementById('aiHandTitle');
+    if (cpuLabel) cpuLabel.textContent = `${lvInfo.icon} ${lvInfo.name}`;
 
     applyStageAndPortrait(lv, false);
     setAlertBanner(`${lvInfo.icon} Lv.${lv} ${lvInfo.name}（${lvInfo.rank}）との対局スタート！`, false);
@@ -1571,8 +1571,8 @@
     if (pzTitle) pzTitle.textContent = pz.title;
     const pzRule = document.getElementById('puzzleRuleText');
     if (pzRule) pzRule.textContent = `毎手「王手」をかけて ${pz.steps}手で詰ませよう！`;
-    const cpuLabel = document.getElementById('cpuNameLabel');
-    if (cpuLabel) cpuLabel.textContent = `🧩 詰将棋（${pz.steps}手詰）`;
+    const cpuLabel = document.getElementById('cpuNameLabel') || document.getElementById('aiHandTitle');
+    if (cpuLabel) cpuLabel.textContent = `🧩 詰将棋(${pz.steps}手)`;
 
     applyStageAndPortrait(1, true);
     setAlertBanner(`🧩 ${pz.title}：王手をかけて${pz.steps}手で詰ませよう！`, false);
@@ -2270,7 +2270,8 @@
     if (!boardEl) return;
     boardEl.innerHTML = '';
 
-    const showDots = document.getElementById('chkDirDots') ? document.getElementById('chkDirDots').checked : true;
+    const dirDotsEl = document.getElementById('chkDirDots') || document.getElementById('toggleDirDots');
+    const showDots = dirDotsEl ? Boolean(dirDotsEl.checked) : false;
     const showDanger = document.getElementById('chkDangerAssist') ? document.getElementById('chkDangerAssist').checked : true;
     const mode = document.getElementById('gameModeSelect') ? document.getElementById('gameModeSelect').value : 'ladder';
 
@@ -2386,7 +2387,17 @@
           const pEl = document.createElement('div');
           pEl.className = `piece ${sideClass} ${sizeClass}${promClass}`;
 
-          const labelWrap = document.createElement('div');
+          const thicknessEl = document.createElement('span');
+          thicknessEl.className = 'piece-thickness';
+          thicknessEl.setAttribute('aria-hidden', 'true');
+          pEl.appendChild(thicknessEl);
+
+          const faceEl = document.createElement('span');
+          faceEl.className = 'piece-face';
+          faceEl.setAttribute('aria-hidden', 'true');
+          pEl.appendChild(faceEl);
+
+          const labelWrap = document.createElement('span');
           labelWrap.className = 'piece-inner piece-label-wrap';
           labelWrap.innerHTML = `<span class="piece-kanji">${dispKanji}</span>`;
           pEl.appendChild(labelWrap);
@@ -2525,12 +2536,17 @@
       const isBestHintHand = clickable && currentHintMove && isDropMove(currentHintMove) && getDropPieceType(currentHintMove) === t;
       const isSecondHintHand = clickable && currentSecondHintMove && isDropMove(currentSecondHintMove) && getDropPieceType(currentSecondHintMove) === t;
 
+      const kanji = PIECE_DEFS[t] ? PIECE_DEFS[t].kanji : t;
       const item = document.createElement('div');
       item.className = 'hand-piece' +
         (isSelected ? ' selected' : '') +
         (isBestHintHand ? ' hint-hand hint-hand-best' : '') +
         (isSecondHintHand ? ' hint-hand hint-hand-second' : '');
-      item.innerHTML = `<span class="hand-kanji">${PIECE_DEFS[t] ? PIECE_DEFS[t].kanji : t}</span><span class="hand-count">×${count}</span>`;
+      item.innerHTML =
+        `<span class="piece-thickness" aria-hidden="true"></span>` +
+        `<span class="piece-face" aria-hidden="true"></span>` +
+        `<span class="piece-label-wrap hand-label-wrap"><span class="hand-kanji">${kanji}</span></span>` +
+        `<span class="hand-count">×${count}</span>`;
 
       if (clickable) {
         item.onclick = function () { onHandPieceClick(t); };

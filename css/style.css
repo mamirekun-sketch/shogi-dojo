@@ -14,21 +14,21 @@
   --kaya-border: #6e4411;
   --kaya-leg: #381f05;
 
-  --tsuge-light: #fff9dc;
-  --tsuge-mid: #f2d794;
-  --tsuge-deep: #d6aa52;
-  --tsuge-edge: #7d5315;
+  --tsuge-light: #f2d896;
+  --tsuge-mid: #dfb35a;
+  --tsuge-deep: #be862d;
+  --tsuge-edge: #6b420c;
 
   /* 漆・金箔・和風UIパレット */
-  --urushi-black: #160902;
-  --urushi-red: #c21810;
-  --urushi-panel-top: rgba(58, 30, 12, 0.94);
-  --urushi-panel-bot: rgba(24, 11, 4, 0.96);
-  --urushi-border: #b8843b;
+  --urushi-black: #140802;
+  --urushi-red: #a8100a;
+  --urushi-panel-top: rgba(48, 24, 10, 0.95);
+  --urushi-panel-bot: rgba(20, 9, 3, 0.97);
+  --urushi-border: #a87b34;
 
-  --gold: #ffd700;
-  --gold-light: #fff2a6;
-  --gold-deep: #b8860b;
+  --gold: #d9ae43;
+  --gold-light: #f5df94;
+  --gold-deep: #8f6514;
 
   /* メダルレアリティカラー */
   --medal-bronze: #cd7f32;
@@ -40,20 +40,18 @@
   --font-serif-jp: "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", serif;
   --font-sans-jp: "Noto Sans JP", "Yu Gothic", "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
 
-  /* ダイナミック盤面サイズ＆擬似3D傾き角度 */
+  /* ダイナミック盤面サイズ＆五寸盤前面木口厚み */
   --cell-w: clamp(44px, 6.8vh, 72px);
   --cell-h: clamp(48px, 7.4vh, 78px);
   --side-col-w: 248px;
-  --board-tilt: 13deg;
-  --board-depth: 22px;
+  --board-depth: 14px;
 }
 
 body.large-board-mode {
   --cell-w: clamp(52px, 8.3vh, 86px);
   --cell-h: clamp(56px, 9.0vh, 93px);
   --side-col-w: 256px;
-  --board-tilt: 7deg;
-  --board-depth: 16px;
+  --board-depth: 14px;
 }
 
 *,
@@ -524,96 +522,111 @@ body.large-board-mode #appHeader {
 }
 
 .btn {
-  background: linear-gradient(180deg, #f5e062 0%, #cf9824 52%, #9e6b0b 100%);
-  color: #241002;
+  background: linear-gradient(180deg, #caa046 0%, #996d1c 54%, #6e4b0c 100%);
+  color: #1c0c02;
   font-weight: 900;
   font-family: var(--font-sans-jp);
-  border: 2px solid #fff2b2;
-  border-radius: 8px;
+  border: 1.5px solid #e8ca7a;
+  border-bottom-color: #4f3205;
+  border-radius: 6px;
   padding: 6px 12px;
-  font-size: 0.83rem;
+  font-size: 0.81rem;
   cursor: pointer;
   box-shadow:
-    0 4px 8px rgba(0, 0, 0, 0.6),
-    inset 0 1px 1px rgba(255, 255, 255, 0.75);
+    0 3px 7px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 244, 200, 0.55);
   transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  text-shadow: 0 1px 0 rgba(255, 238, 185, 0.35);
   white-space: nowrap;
 }
 
 .btn:hover:not(:disabled) {
-  filter: brightness(1.09);
+  filter: brightness(1.1);
   transform: translateY(-1px);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.72), 0 0 10px rgba(255, 215, 0, 0.35);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.75), 0 0 8px rgba(217, 174, 67, 0.3);
 }
 
 .btn:active:not(:disabled) {
   transform: translateY(1px);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.42;
   cursor: not-allowed;
-  filter: grayscale(0.45);
+  filter: grayscale(0.5);
 }
 
 .btn-sm {
   padding: 4px 10px;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
 }
 
 .btn-lg {
   padding: 10px 22px;
-  font-size: 1rem;
+  font-size: 0.98rem;
 }
 
 .btn-icon {
   padding: 5px 8px;
-  font-size: 0.96rem;
+  font-size: 0.92rem;
   min-width: 34px;
 }
 
 .btn-sub-badge {
-  font-size: 0.68rem;
-  background: rgba(36, 16, 2, 0.22);
+  font-size: 0.67rem;
+  background: rgba(24, 10, 2, 0.28);
   padding: 1px 5px;
-  border-radius: 6px;
+  border-radius: 5px;
 }
 
 .btn-trophy {
-  background: linear-gradient(180deg, #fff19c 0%, #e8a700 55%, #b37400 100%);
-  border-color: #ffffff;
-  color: #261000;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6), 0 0 14px rgba(255, 215, 0, 0.45);
+  background: linear-gradient(180deg, #e5bf5c 0%, #b5831c 55%, #7d5408 100%);
+  border-color: #f7e19c;
+  border-bottom-color: #4d3004;
+  color: #1c0b01;
+  box-shadow:
+    0 3px 9px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(255, 248, 210, 0.62);
 }
 
 .btn-secondary {
-  background: linear-gradient(180deg, #734825 0%, #442812 55%, #2b1809 100%);
-  color: #f7ebd2;
-  border-color: #b5804c;
+  background: linear-gradient(180deg, #4b2b14 0%, #2b1608 56%, #180b03 100%);
+  color: #f0dfb8;
+  border-color: #8f6433;
+  border-bottom-color: #120702;
   text-shadow: 0 1px 2px #000;
-  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 3px 7px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(255, 224, 168, 0.22);
 }
 
+/* 指南ボタン：格調高い深い藍色（勝色） */
 .btn-advice {
-  background: linear-gradient(180deg, #62d6ff 0%, #1d82cf 55%, #0c5294 100%);
-  color: #ffffff;
-  border-color: #c4f0ff;
-  text-shadow: 0 1px 2px rgba(0, 20, 50, 0.85);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6), 0 0 12px rgba(80, 190, 255, 0.4);
+  background: linear-gradient(180deg, #2b4f7a 0%, #193254 55%, #0e1e36 100%);
+  color: #f3e7c8;
+  border-color: #7ca4cc;
+  border-bottom-color: #081224;
+  text-shadow: 0 1px 2px rgba(0, 10, 28, 0.9);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(190, 220, 255, 0.28);
 }
 
+/* 投了・削除ボタン：重厚な深い臙脂色（えんじ） */
 .btn-danger {
-  background: linear-gradient(180deg, #e04438 0%, #a31d14 55%, #6e0e08 100%);
-  color: #fff4f0;
-  border-color: #ffaaa0;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+  background: linear-gradient(180deg, #7d241d 0%, #541410 55%, #360a07 100%);
+  color: #f7dfd8;
+  border-color: #b56558;
+  border-bottom-color: #210503;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(255, 195, 185, 0.24);
 }
 
 /* --------------------------------------------------------------------------
@@ -672,17 +685,48 @@ body.large-board-mode .main-container {
 }
 
 select {
-  background: linear-gradient(180deg, #fff8e6 0%, #e6cb98 100%);
-  color: #241002;
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #221005;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23e5be62' d='M6 8L0.8 0.8h10.4z'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #331a0a 0%, #1c0d04 100%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: right 9px center, 0 0;
+  background-size: 10px 7px, 100% 100%;
+  color: #f7e4b6;
   font-weight: 700;
   font-family: var(--font-sans-jp);
-  border: 2px solid #8c5828;
+  border: 1.5px solid #a87b34;
   border-radius: 6px;
-  padding: 5px 8px;
-  font-size: 0.82rem;
+  padding: 5px 28px 5px 10px;
+  font-size: 0.81rem;
   cursor: pointer;
-  max-width: 290px;
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.8), 0 2px 4px rgba(0, 0, 0, 0.4);
+  max-width: 280px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 150, 0.16),
+    0 2px 6px rgba(0, 0, 0, 0.55);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+select:hover:not(:disabled) {
+  border-color: #e5be62;
+  box-shadow: 0 0 8px rgba(217, 174, 67, 0.28);
+}
+
+select:focus {
+  outline: none;
+  border-color: #f5df94;
+}
+
+select:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+
+select option {
+  background-color: #1d0e04;
+  color: #f5e2b8;
 }
 
 .toggle-label {
@@ -873,14 +917,18 @@ select {
 .portrait-frame {
   --aura-color: #88e070;
   position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  border-radius: 10px;
-  border: 3px solid var(--aura-color);
-  background: radial-gradient(circle at 50% 45%, rgba(255, 240, 200, 0.14), rgba(8, 4, 2, 0.94));
+  width: 156px;
+  height: 156px;
+  margin: 2px auto 0;
+  border-radius: 8px;
+  border: 3px solid #c99c3e;
+  outline: 2px solid #2b1406;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 236, 185, 0.12), rgba(10, 5, 2, 0.96));
   box-shadow:
-    0 0 18px color-mix(in srgb, var(--aura-color) 48%, transparent),
-    inset 0 0 18px rgba(0, 0, 0, 0.75);
+    0 6px 18px rgba(0, 0, 0, 0.82),
+    0 0 14px color-mix(in srgb, var(--aura-color) 38%, transparent),
+    inset 0 0 0 2px rgba(255, 232, 160, 0.25),
+    inset 0 0 16px rgba(0, 0, 0, 0.7);
   overflow: hidden;
   transition: border-color 0.35s ease, box-shadow 0.35s ease;
 }
@@ -974,67 +1022,75 @@ select {
   align-items: center;
 }
 
-/* 本榧（ほんかや）駒台 */
+/* 紫檀枠・彫り込み高級駒台 */
 .komadai {
-  background-color: #d4a048;
+  background-color: #8c5a22;
   background-image:
-    linear-gradient(145deg, rgba(255, 240, 195, 0.28) 0%, rgba(160, 95, 20, 0.16) 100%),
+    linear-gradient(160deg, rgba(22, 10, 3, 0.28) 0%, rgba(255, 224, 155, 0.08) 45%, rgba(18, 7, 2, 0.34) 100%),
     url('../assets/images/tex_kaya_board.png'),
-    repeating-linear-gradient(
-      90deg,
-      rgba(145, 85, 22, 0.08) 0px,
-      rgba(145, 85, 22, 0.08) 2px,
-      transparent 2px,
-      transparent 8px
-    ),
-    linear-gradient(145deg, #ecc57a 0%, #d4a048 55%, #b8822c 100%);
-  background-size: cover, 220px 220px, auto, cover;
-  border-top: 3px solid #fae2ae;
-  border-left: 4px solid #b5802d;
-  border-right: 4px solid #7d5212;
-  border-bottom: 10px solid #4a2908;
-  border-radius: 9px;
+    linear-gradient(145deg, #c28e42 0%, #9c6a24 58%, #734912 100%);
+  background-size: cover, 220px 220px, cover;
+  border: 3px solid #593214;
+  border-top-color: #7d4b22;
+  border-bottom: 10px solid #2b1406;
+  border-radius: 8px;
   padding: 10px;
   min-height: 138px;
   box-shadow:
-    0 14px 26px rgba(0, 0, 0, 0.82),
-    inset 0 2px 5px rgba(255, 255, 255, 0.45);
-  color: #241002;
+    0 14px 26px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(196, 148, 68, 0.32),
+    inset 0 4px 12px rgba(0, 0, 0, 0.62),
+    inset 0 -2px 6px rgba(255, 232, 175, 0.16);
+  color: #f7e6c4;
 }
 
 .komadai-header {
   font-family: var(--font-sans-jp);
   font-weight: 900;
-  font-size: 0.82rem;
-  border-bottom: 2px solid rgba(55, 26, 4, 0.45);
-  padding-bottom: 5px;
-  margin-bottom: 8px;
+  font-size: 0.78rem;
+  background: linear-gradient(180deg, rgba(28, 13, 4, 0.82), rgba(14, 6, 2, 0.9));
+  border: 1px solid rgba(196, 148, 68, 0.42);
+  border-radius: 5px;
+  padding: 4px 8px;
+  margin-bottom: 9px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 4px;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  gap: 6px;
+  white-space: nowrap;
+  color: #f7e4b6;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.komadai-header > span:first-child {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .komadai-sub {
-  font-size: 0.7rem;
-  opacity: 0.85;
+  font-size: 0.67rem;
+  color: #d9bd8a;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .hand-pieces {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 7px;
 }
 
 .hand-piece {
   width: 45px;
   height: 49px;
-  background-color: #edd18e;
+  background-color: #d9ad54;
   background-image:
-    linear-gradient(180deg, rgba(255, 252, 232, 0.58) 0%, rgba(235, 200, 128, 0.25) 58%, rgba(130, 82, 18, 0.52) 100%),
+    linear-gradient(135deg, rgba(255, 245, 205, 0.42) 0%, rgba(220, 175, 92, 0.15) 45%, rgba(92, 52, 10, 0.46) 100%),
     url('../assets/images/tex_tsuge_piece.png'),
-    linear-gradient(180deg, #fff7d6 0%, #edd18e 62%, #d1a54f 92%, #8c6018 100%);
+    linear-gradient(180deg, #f0d28a 0%, #d8aa50 62%, #b57e28 92%, #6e440c 100%);
   background-size: cover, 120px 120px, cover;
   clip-path: polygon(50% 2%, 89% 17%, 97% 95%, 3% 95%, 11% 17%);
   display: flex;
@@ -1044,11 +1100,11 @@ select {
   font-weight: 900;
   font-size: 1.2rem;
   color: var(--urushi-black);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.72);
+  text-shadow: 0 1px 0 rgba(255, 242, 200, 0.6);
   cursor: pointer;
   position: relative;
-  padding-top: 3px;
-  filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.62));
+  padding-top: 2px;
+  filter: drop-shadow(0 4px 3px rgba(10, 4, 0, 0.72));
   transition: transform 0.14s ease, filter 0.14s ease;
 }
 
@@ -1056,9 +1112,10 @@ select {
   content: "";
   position: absolute;
   bottom: 0;
-  width: 94%;
-  height: 4px;
-  background: linear-gradient(90deg, #633d0d, #996520, #633d0d);
+  width: 96%;
+  height: 5px;
+  background: linear-gradient(90deg, #4a2a06, #875314, #4a2a06);
+  border-top: 1px solid rgba(255, 230, 165, 0.35);
 }
 
 .hand-piece:hover {
@@ -1286,63 +1343,55 @@ select {
 }
 
 /* --------------------------------------------------------------------------
-   7. PS1クラス擬似3D 本榧（ほんかや）五寸将棋盤
+   7. 正対・重厚 本榧（ほんかや）五寸将棋盤（平行四辺形パース完全撤廃）
    -------------------------------------------------------------------------- */
 .board-stage-center {
   display: flex;
   justify-content: center;
   align-items: flex-start;
   flex: 0 0 auto;
-  padding-bottom: 24px;
+  padding-bottom: 20px;
 }
 
 .board-3d-viewport {
-  perspective: 1150px;
-  perspective-origin: 50% 34%;
+  perspective: none;
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
 .board-wrapper {
-  background-color: #e2b45c;
+  background-color: #d9a84c;
   background-image:
+    linear-gradient(135deg, rgba(255, 232, 165, 0.22) 0%, rgba(196, 134, 34, 0.12) 55%, rgba(110, 62, 8, 0.22) 100%),
     url('../assets/images/tex_kaya_board.png'),
     repeating-linear-gradient(
       90deg,
-      rgba(135, 75, 15, 0.065) 0px,
-      rgba(135, 75, 15, 0.065) 1px,
+      rgba(125, 68, 12, 0.06) 0px,
+      rgba(125, 68, 12, 0.06) 1px,
       transparent 1px,
       transparent 5px
     ),
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 240, 190, 0.13) 0px,
-      rgba(255, 240, 190, 0.13) 2px,
-      transparent 2px,
-      transparent 13px
-    ),
-    linear-gradient(135deg, #f6d589 0%, #e4b65e 48%, #cf983a 100%);
-  background-size: cover, auto, auto, cover;
+    linear-gradient(135deg, #ecc574 0%, #d8a54a 52%, #bd8629 100%);
+  background-size: cover, cover, auto, cover;
   background-position: center;
-  padding: 16px 22px 18px 16px;
-  border-radius: 7px;
-  border-top: 3px solid #fce9bc;
-  border-left: 5px solid #cf9b42;
-  border-right: 5px solid #8c5e18;
-  border-bottom: 4px solid #6e440d;
+  padding: 15px 21px 17px 15px;
+  border-radius: 6px;
+  border-top: 3px solid #f7dfa5;
+  border-left: 5px solid #c9953b;
+  border-right: 5px solid #7d5112;
+  border-bottom: 3px solid #633c0a;
   box-shadow:
-    0 32px 55px rgba(0, 0, 0, 0.88),
-    0 16px 22px rgba(0, 0, 0, 0.72),
-    inset 0 2px 10px rgba(255, 255, 255, 0.55);
+    0 24px 46px rgba(0, 0, 0, 0.88),
+    0 10px 20px rgba(0, 0, 0, 0.72),
+    inset 0 2px 6px rgba(255, 245, 210, 0.52),
+    inset 0 -2px 8px rgba(72, 38, 4, 0.35);
   position: relative;
-  transform: rotateX(var(--board-tilt));
-  transform-style: preserve-3d;
-  transform-origin: center center;
-  transition: transform 0.22s ease;
+  transform: none;
+  transform-style: flat;
 }
 
-/* 盤面斜め光沢スペキュラ層 */
+/* 盤面の上品な木肌光沢層 */
 .board-specular {
   position: absolute;
   inset: 0;
@@ -1350,15 +1399,15 @@ select {
   pointer-events: none;
   z-index: 1;
   background: linear-gradient(
-    125deg,
-    rgba(255, 250, 220, 0.24) 0%,
-    rgba(255, 248, 210, 0.06) 28%,
-    transparent 45%,
-    rgba(0, 0, 0, 0.16) 100%
+    132deg,
+    rgba(255, 248, 215, 0.16) 0%,
+    rgba(255, 244, 200, 0.04) 32%,
+    transparent 52%,
+    rgba(30, 14, 2, 0.14) 100%
   );
 }
 
-/* 盤面手前側の木口厚み（高さ22px 立体側面）＆脚の影 */
+/* 五寸盤の前面木口（14px 立体段差）＆畳への深いソフトシャドウ */
 .board-wrapper::after {
   content: "";
   position: absolute;
@@ -1369,45 +1418,44 @@ select {
   background:
     repeating-linear-gradient(
       90deg,
-      rgba(45, 20, 2, 0.14) 0px,
-      rgba(45, 20, 2, 0.14) 2px,
+      rgba(42, 18, 2, 0.16) 0px,
+      rgba(42, 18, 2, 0.16) 2px,
       transparent 2px,
-      transparent 9px
+      transparent 8px
     ),
-    linear-gradient(180deg, #9a6720 0%, #6d430e 42%, #472806 84%, #2b1602 100%);
-  border-left: 4px solid #7d5114;
-  border-right: 4px solid #4a2a06;
-  border-bottom: 3px solid #1e0e01;
-  border-radius: 0 0 8px 8px;
-  box-shadow: 0 18px 28px rgba(0, 0, 0, 0.85);
+    linear-gradient(180deg, #9c6820 0%, #6e430e 46%, #452605 86%, #261302 100%);
+  border-left: 4px solid #754a12;
+  border-right: 4px solid #452706;
+  border-bottom: 2px solid #1a0b01;
+  border-radius: 0 0 7px 7px;
+  box-shadow: 0 16px 26px rgba(0, 0, 0, 0.85);
   pointer-events: none;
 }
 
-/* 盤面シェイク（擬似3Dの傾きを保ったまま衝撃振動） */
-@keyframes boardShake3D {
-  0%   { transform: rotateX(var(--board-tilt)) translate(0, 0) rotateZ(0deg); }
-  15%  { transform: rotateX(var(--board-tilt)) translate(-6px, -4px) rotateZ(-0.55deg); }
-  30%  { transform: rotateX(var(--board-tilt)) translate(6px, 3px) rotateZ(0.55deg); }
-  45%  { transform: rotateX(var(--board-tilt)) translate(-5px, 4px) rotateZ(-0.35deg); }
-  60%  { transform: rotateX(var(--board-tilt)) translate(5px, -3px) rotateZ(0.35deg); }
-  75%  { transform: rotateX(var(--board-tilt)) translate(-3px, 2px) rotateZ(-0.2deg); }
-  90%  { transform: rotateX(var(--board-tilt)) translate(2px, -1px) rotateZ(0.1deg); }
-  100% { transform: rotateX(var(--board-tilt)) translate(0, 0) rotateZ(0deg); }
+/* 盤面シェイク（回転なし・純粋な平行移動のみ） */
+@keyframes boardShake {
+  0%   { transform: translate(0, 0); }
+  16%  { transform: translate(-5px, -3px); }
+  32%  { transform: translate(5px, 3px); }
+  48%  { transform: translate(-4px, 3px); }
+  64%  { transform: translate(4px, -2px); }
+  80%  { transform: translate(-2px, 1px); }
+  100% { transform: translate(0, 0); }
 }
 
 .board-wrapper.shake-effect {
-  animation: boardShake3D 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  animation: boardShake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 
 .suji-coords {
   display: grid;
   grid-template-columns: repeat(9, var(--cell-w));
   margin-bottom: 4px;
-  color: #291302;
+  color: #241002;
   font-weight: 900;
-  font-size: calc(var(--cell-w) * 0.25);
+  font-size: calc(var(--cell-w) * 0.24);
   text-align: center;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  text-shadow: 0 1px 0 rgba(255, 244, 210, 0.42);
   position: relative;
   z-index: 2;
 }
@@ -1423,25 +1471,25 @@ select {
   display: grid;
   grid-template-rows: repeat(9, var(--cell-h));
   margin-left: 7px;
-  color: #291302;
+  color: #241002;
   font-weight: 900;
-  font-size: calc(var(--cell-w) * 0.25);
+  font-size: calc(var(--cell-w) * 0.24);
   align-items: center;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  text-shadow: 0 1px 0 rgba(255, 244, 210, 0.42);
 }
 
 .shogi-board {
   display: grid;
   grid-template-columns: repeat(9, var(--cell-w));
   grid-template-rows: repeat(9, var(--cell-h));
-  border: 2.5px solid #170a01;
-  background: rgba(255, 240, 200, 0.06);
+  border: 2.5px solid #160901;
+  background: rgba(255, 236, 190, 0.04);
   position: relative;
-  box-shadow: 0 0 0 1px rgba(255, 235, 180, 0.38);
+  box-shadow: 0 0 0 1px rgba(255, 235, 180, 0.34);
 }
 
 .cell {
-  border: 1px solid rgba(25, 11, 2, 0.86);
+  border: 1px solid rgba(20, 9, 2, 0.9);
   position: relative;
   display: flex;
   align-items: center;
@@ -1584,38 +1632,14 @@ select {
 }
 
 /* --------------------------------------------------------------------------
-   8. 御蔵島黄楊（つげ）盛上立体駒＆PS1級モーション
+   8. 分厚い御蔵島黄楊（つげ）盛上立体駒（3層立体構造：影・木口厚み・天面）
    -------------------------------------------------------------------------- */
 .piece,
 .piece.sente {
   width: calc(var(--cell-w) * 0.87);
   height: calc(var(--cell-h) * 0.88);
-  background-color: var(--tsuge-mid);
-  background-image:
-    linear-gradient(
-      180deg,
-      rgba(255, 252, 232, 0.56) 0%,
-      rgba(242, 215, 148, 0.28) 54%,
-      rgba(195, 145, 62, 0.42) 86%,
-      rgba(112, 72, 16, 0.72) 100%
-    ),
-    url('../assets/images/tex_tsuge_piece.png'),
-    repeating-linear-gradient(
-      90deg,
-      rgba(165, 110, 32, 0.08) 0px,
-      rgba(165, 110, 32, 0.08) 1px,
-      transparent 1px,
-      transparent 4px
-    ),
-    linear-gradient(
-      180deg,
-      var(--tsuge-light) 0%,
-      var(--tsuge-mid) 56%,
-      var(--tsuge-deep) 89%,
-      var(--tsuge-edge) 100%
-    );
-  background-size: cover, 140px 140px, auto, cover;
-  clip-path: polygon(50% 2%, 89% 17%, 97% 95%, 3% 95%, 11% 17%);
+  background: transparent;
+  clip-path: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1624,12 +1648,14 @@ select {
   font-size: calc(var(--cell-w) * 0.50);
   color: var(--urushi-black);
   text-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.8),
-    0 -1px 1px rgba(0, 0, 0, 0.42),
-    0 2px 3px rgba(0, 0, 0, 0.24);
+    0 1px 0 rgba(255, 238, 190, 0.65),
+    0 -1px 1px rgba(0, 0, 0, 0.52),
+    0 2px 3px rgba(0, 0, 0, 0.28);
   position: relative;
   z-index: 2;
-  filter: drop-shadow(0 6px 3.5px rgba(0, 0, 0, 0.72));
+  filter:
+    drop-shadow(0 4px 3px rgba(15, 7, 2, 0.62))
+    drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
   transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease;
   will-change: transform, filter;
 }
@@ -1652,91 +1678,169 @@ select {
   font-size: calc(var(--cell-w) * 0.45);
 }
 
-/* 先手駒の上部面取りハイライト */
-.piece::before {
-  content: "";
+/* 下層：駒の厚み・木口（濃い飴色〜焦げ茶の立体側面） */
+.piece-thickness {
   position: absolute;
-  top: 3%;
-  width: 72%;
-  height: 36%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 250, 220, 0.14) 70%, transparent 100%);
-  clip-path: polygon(50% 0%, 100% 34%, 86% 100%, 14% 100%, 0% 34%);
+  inset: 0;
+  z-index: 1;
   pointer-events: none;
-}
-
-/* 先手駒の底面木口立体厚み */
-.piece::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  width: 94%;
-  height: 9%;
+  transform: translateY(4.5px);
+  clip-path: polygon(50% 2%, 90% 17%, 97% 95%, 3% 95%, 10% 17%);
   background: linear-gradient(
     90deg,
-    #543308 0%,
-    #8f5c1a 25%,
-    #ba8030 50%,
-    #8f5c1a 75%,
-    #543308 100%
+    #3d2104 0%,
+    #784912 22%,
+    #9e641e 50%,
+    #6b3f0c 78%,
+    #2e1702 100%
   );
-  border-top: 1px solid rgba(255, 232, 168, 0.48);
+}
+
+/* 上層：駒の天面（御蔵島黄楊の深い飴色木目＋斜め面取りハイライト＆陰影） */
+.piece-face {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  clip-path: polygon(50% 2%, 90% 17%, 97% 95%, 3% 95%, 10% 17%);
+  background-color: var(--tsuge-mid);
+  background-image:
+    linear-gradient(
+      138deg,
+      rgba(255, 245, 205, 0.46) 0%,
+      rgba(244, 212, 134, 0.16) 34%,
+      rgba(186, 130, 44, 0.18) 68%,
+      rgba(96, 54, 10, 0.44) 100%
+    ),
+    url('../assets/images/tex_tsuge_piece.png'),
+    repeating-linear-gradient(
+      90deg,
+      rgba(138, 86, 20, 0.08) 0px,
+      rgba(138, 86, 20, 0.08) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(
+      180deg,
+      var(--tsuge-light) 0%,
+      var(--tsuge-mid) 54%,
+      var(--tsuge-deep) 90%,
+      var(--tsuge-edge) 100%
+    );
+  background-size: cover, 140px 140px, auto, cover;
+}
+
+/* 天面の上・左面取り光沢＆下辺エッジ */
+.piece-face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(125deg, rgba(255, 250, 224, 0.48) 0%, transparent 36%),
+    linear-gradient(315deg, rgba(66, 36, 5, 0.36) 0%, transparent 32%);
   pointer-events: none;
 }
 
-/* 後手駒 */
+.piece-face::after {
+  content: "";
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: 4.5%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 236, 178, 0.55), transparent);
+  pointer-events: none;
+}
+
+/* 後手駒（下向き五角形：厚みと天面を自然に反転配置） */
 .piece.gote {
   transform: none;
-  clip-path: polygon(3% 5%, 97% 5%, 89% 83%, 50% 98%, 11% 83%);
-  filter: drop-shadow(0 6px 3.5px rgba(0, 0, 0, 0.72));
+  clip-path: none;
 }
 
-.piece.gote::before {
-  top: 5%;
-  width: 92%;
-  height: 32%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 248, 215, 0.14) 75%, transparent 100%);
-  clip-path: polygon(1% 0%, 99% 0%, 92% 100%, 8% 100%);
-}
-
-.piece.gote::after {
-  bottom: 2%;
-  width: 94%;
-  height: 21%;
+.piece.gote .piece-thickness {
+  transform: translateY(4px);
+  clip-path: polygon(3% 5%, 97% 5%, 90% 83%, 50% 98%, 10% 83%);
   background: linear-gradient(
     90deg,
-    #543308 0%,
-    #96621e 35%,
-    #4a2c07 50%,
-    #96621e 65%,
-    #543308 100%
+    #361c03 0%,
+    #7a4a12 30%,
+    #4c2b06 50%,
+    #7a4a12 70%,
+    #2b1502 100%
   );
-  border-top: none;
-  clip-path: polygon(8% 0%, 50% 72%, 92% 0%, 89% 26%, 50% 100%, 11% 26%);
 }
 
-/* 選択中駒の浮き上がり＋接地影の離脱 */
+.piece.gote .piece-face {
+  clip-path: polygon(3% 5%, 97% 5%, 90% 83%, 50% 98%, 10% 83%);
+}
+
+.piece.gote .piece-face::after {
+  bottom: auto;
+  top: 5%;
+}
+
+/* フォールバック（3層DOM未生成環境でも厚み＋天面を擬似要素で完全再現） */
+.piece:not(:has(.piece-face))::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  transform: translateY(4.5px);
+  clip-path: polygon(50% 2%, 90% 17%, 97% 95%, 3% 95%, 10% 17%);
+  background: linear-gradient(90deg, #3d2104 0%, #825014 50%, #2e1702 100%);
+  pointer-events: none;
+}
+
+.piece:not(:has(.piece-face))::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  clip-path: polygon(50% 2%, 90% 17%, 97% 95%, 3% 95%, 10% 17%);
+  background-color: var(--tsuge-mid);
+  background-image:
+    linear-gradient(138deg, rgba(255, 245, 205, 0.44) 0%, rgba(186, 130, 44, 0.16) 65%, rgba(96, 54, 10, 0.44) 100%),
+    url('../assets/images/tex_tsuge_piece.png'),
+    linear-gradient(180deg, var(--tsuge-light) 0%, var(--tsuge-mid) 54%, var(--tsuge-deep) 92%);
+  background-size: cover, 140px 140px, cover;
+  pointer-events: none;
+}
+
+.piece.gote:not(:has(.piece-face))::before {
+  transform: translateY(4px);
+  clip-path: polygon(3% 5%, 97% 5%, 90% 83%, 50% 98%, 10% 83%);
+}
+
+.piece.gote:not(:has(.piece-face))::after {
+  clip-path: polygon(3% 5%, 97% 5%, 90% 83%, 50% 98%, 10% 83%);
+}
+
+/* 選択中駒の浮き上がり＋接地影の深い離脱 */
 .cell.selected-cell .piece,
 .piece.selected {
-  transform: translateY(-9px) scale(1.07);
+  transform: translateY(-6px) scale(1.06);
   filter:
-    drop-shadow(0 15px 8px rgba(0, 0, 0, 0.82))
-    drop-shadow(0 0 9px rgba(255, 215, 0, 0.58));
+    drop-shadow(0 11px 8px rgba(10, 4, 0, 0.82))
+    drop-shadow(0 0 8px rgba(255, 215, 0, 0.52));
   z-index: 6;
 }
 
 /* 着地バウンド＆成り3Dフリップアニメーション */
 @keyframes pieceLandSnap {
   0% {
-    transform: translateY(-14px) scale(1.14);
-    filter: drop-shadow(0 18px 10px rgba(0, 0, 0, 0.8));
+    transform: translateY(-12px) scale(1.12);
+    filter: drop-shadow(0 14px 9px rgba(10, 4, 0, 0.78));
   }
   70% {
-    transform: translateY(1px) scale(0.97);
-    filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.78));
+    transform: translateY(1px) scale(0.98);
+    filter: drop-shadow(0 2px 2px rgba(10, 4, 0, 0.72));
   }
   100% {
     transform: translateY(0) scale(1);
-    filter: drop-shadow(0 6px 3.5px rgba(0, 0, 0, 0.72));
+    filter:
+      drop-shadow(0 4px 3px rgba(15, 7, 2, 0.62))
+      drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
   }
 }
 
@@ -1747,19 +1851,20 @@ select {
 @keyframes piecePromoteFlip {
   0% {
     transform: translateY(0) rotateY(0deg) scale(1);
-    filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.72));
   }
   38% {
-    transform: translateY(-16px) rotateY(180deg) scale(1.24);
-    filter: drop-shadow(0 20px 14px rgba(255, 215, 0, 0.92)) brightness(1.38);
+    transform: translateY(-14px) rotateY(180deg) scale(1.22);
+    filter: drop-shadow(0 16px 12px rgba(255, 215, 0, 0.88)) brightness(1.32);
   }
   72% {
-    transform: translateY(-6px) rotateY(360deg) scale(1.12);
-    filter: drop-shadow(0 12px 10px rgba(255, 160, 0, 0.75)) brightness(1.18);
+    transform: translateY(-5px) rotateY(360deg) scale(1.1);
+    filter: drop-shadow(0 10px 8px rgba(255, 160, 0, 0.72)) brightness(1.15);
   }
   100% {
     transform: translateY(0) rotateY(360deg) scale(1);
-    filter: drop-shadow(0 6px 3.5px rgba(0, 0, 0, 0.72));
+    filter:
+      drop-shadow(0 4px 3px rgba(15, 7, 2, 0.62))
+      drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
   }
 }
 
@@ -1768,9 +1873,10 @@ select {
   z-index: 8;
 }
 
-/* 駒の漢字中央配置（フリガナ完全非表示） */
+/* 駒の盛り上げ漆文字（中央配置・フリガナ非表示） */
 .piece-label-wrap,
 .piece-inner {
+  position: relative;
   width: 100%;
   height: 100%;
   display: flex;
@@ -1778,14 +1884,14 @@ select {
   justify-content: center;
   line-height: 1;
   pointer-events: none;
-  z-index: 2;
-  padding-top: 5%;
+  z-index: 3;
+  padding-top: 4%;
 }
 
 .piece.gote .piece-label-wrap,
 .piece.gote .piece-inner {
   transform: rotate(180deg);
-  padding-top: 8%;
+  padding-top: 7%;
 }
 
 .piece-kanji {
@@ -1803,17 +1909,17 @@ select {
 .piece.promoted {
   color: var(--urushi-red);
   text-shadow:
-    0 1px 0 rgba(255, 240, 210, 0.85),
-    0 -1px 1px rgba(90, 0, 0, 0.48),
-    0 0 6px rgba(210, 25, 15, 0.26);
+    0 1px 0 rgba(255, 232, 195, 0.72),
+    0 -1px 1px rgba(72, 0, 0, 0.55),
+    0 1px 3px rgba(150, 12, 8, 0.28);
 }
 
-/* 駒の移動方向ドット */
+/* 駒の移動方向ドット（ON時のみ・極小で上品な和風ドット） */
 .dir-dots {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 3;
+  z-index: 4;
 }
 
 .piece.gote .dir-dots {
@@ -1822,19 +1928,19 @@ select {
 
 .dir-dot {
   position: absolute;
-  width: 4.5px;
-  height: 4.5px;
+  width: 3.2px;
+  height: 3.2px;
   border-radius: 50%;
-  background: #6e3508;
-  box-shadow: 0 0 2px rgba(255, 255, 255, 0.6);
-  opacity: 0.88;
+  background: rgba(68, 34, 8, 0.75);
+  box-shadow: 0 0 1px rgba(255, 240, 200, 0.5);
+  opacity: 0.72;
 }
 
 .dir-dot.slide {
-  background: #cc2418;
-  width: 5.5px;
-  height: 5.5px;
-  box-shadow: 0 0 3px #ff9980;
+  background: rgba(156, 50, 28, 0.8);
+  width: 3.8px;
+  height: 3.8px;
+  box-shadow: 0 0 1px rgba(255, 220, 180, 0.45);
 }
 
 .d-u  { top: 5px; left: calc(50% - 2.25px); }
@@ -3431,8 +3537,12 @@ select {
   body.large-board-mode {
     --cell-w: calc((100vw - 54px) / 9);
     --cell-h: calc((100vw - 54px) / 9 * 1.07);
-    --board-tilt: 7deg;
-    --board-depth: 12px;
+    --board-depth: 10px;
+  }
+
+  .portrait-frame {
+    width: 128px;
+    height: 128px;
   }
 
   #appHeader {

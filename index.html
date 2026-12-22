@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="本榧五寸盤と御蔵島黄楊の盛上駒で味わうPS1級擬似3D将棋道場。全320種の戦法・囲い・手筋大図鑑、30段階AI（幼稚園〜アマ五段極）、詰将棋パズル搭載。">
+  <title>極・木製将棋道場 〜全320種大図鑑＆30段階AI〜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="stage-normal">
+
+  <!-- 段位連動・和室ステージ背景レイヤー -->
+  <div class="dojo-bg-layer" aria-hidden="true"></div>
+  <div class="dojo-vignette" aria-hidden="true"></div>
+
+  <!-- 60fps Canvas VFX オーバーレイ（操作を一切阻害しない pointer-events: none） -->
+  <canvas id="vfxCanvas" aria-hidden="true"></canvas>
+
+  <!-- 戦法・囲い・手筋カットイン演出層 -->
+  <div id="cutinOverlay" aria-live="polite"></div>
+
+  <!-- 終局朱印スタンプ演出層 -->
+  <div id="stampOverlay" aria-live="assertive"></div>
+
+  <!-- 漆塗りカスタムトースト通知コンテナ（alert() 完全代替） -->
+  <div id="toastContainer" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- 紫檀＆金箔ヘッダー -->
+  <header id="appHeader">
+    <div class="header-left">
+      <div class="brand-title">
+        <span class="brand-crest" aria-hidden="true">☗</span>
+        <span class="brand-name">極・木製将棋道場</span>
+        <span id="syncStatus" class="sync-badge">準備完了</span>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div class="user-pill" onclick="openProfileModal()" role="button" tabindex="0" title="プレイヤーの切り替え・追加・バックアップ">
+        <span id="headerAvatar" class="user-avatar">🐣</span>
+        <div class="user-info-text">
+          <div class="user-name-row">
+            <span id="headerName" class="user-name">たろう</span>
+            <span id="headerRank" class="user-rank">みならい（🏆 0/320）</span>
+          </div>
+          <div id="headerMedalSummary" class="header-medal-summary">
+            <span class="medal-mini m-bronze">🥉0</span>
+            <span class="medal-mini m-silver">🥈0</span>
+            <span class="medal-mini m-gold">🥇0</span>
+            <span class="medal-mini m-legend">👑0</span>
+            <span class="collector-rank-pill">🌱 収集見習い</span>
+          </div>
+        </div>
+        <span class="user-switch-caret">▼切替</span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <!-- SFC和風サウンド音量＆ミュートコントロール -->
+      <div class="audio-controls" aria-label="サウンド設定">
+        <button type="button" id="btnMuteToggle" class="btn btn-icon btn-secondary" title="音声ミュート切替" aria-label="音声ミュート切替">🔊</button>
+        <div class="volume-sliders">
+          <label class="volume-row" title="BGM音量">
+            <span class="vol-label">BGM</span>
+            <input type="range" id="bgmVolumeSlider" min="0" max="100" value="45" aria-label="BGM音量">
+          </label>
+          <label class="volume-row" title="効果音（SE）音量">
+            <span class="vol-label">SE</span>
+            <input type="range" id="seVolumeSlider" min="0" max="100" value="75" aria-label="効果音音量">
+          </label>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button type="button" class="btn btn-trophy" onclick="openTrophyModal()">🏆 大図鑑 <span class="btn-sub-badge">320種</span></button>
+        <button type="button" class="btn" onclick="switchToPuzzleMode()">🧩 詰将棋</button>
+        <button type="button" class="btn btn-secondary" onclick="openProfileModal()">👤 ユーザー</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- 対局モード・AI・アシスト・投了コントロールバー -->
+    <section class="control-panel" aria-label="対局設定と操作">
+      <div class="mode-group">
+        <label class="control-field">
+          <span class="control-label">モード</span>
+          <select id="gameModeSelect" onchange="onModeOrSettingChange()">
+            <option value="ladder">🔥 勝ち抜き昇級 (全30段階：幼稚園〜アマ五段極)</option>
+            <option value="free">🎯 フリー対局 (強さ・ハンデ自由)</option>
+            <option value="puzzle">🧩 詰将棋パズル道場 (1手〜3手詰)</option>
+          </select>
+        </label>
+
+        <label id="aiLevelWrap" class="control-field">
+          <span class="control-label">あいて(30段階)</span>
+          <select id="aiLevelSelect" onchange="onModeOrSettingChange()"></select>
+        </label>
+
+        <label id="handicapWrap" class="control-field" style="display:none;">
+          <span class="control-label">手合割</span>
+          <select id="handicapSelect" onchange="onModeOrSettingChange()">
+            <option value="none">平手（ハンデなし）</option>
+            <option value="rook_bishop">二枚落ち（あいての飛車・角抜き）</option>
+            <option value="rook">飛車落ち（あいての飛車抜き）</option>
+            <option value="bishop">角落ち（あいての角抜き）</option>
+            <option value="four_piece">四枚落ち（飛・角・両香抜き）</option>
+          </select>
+        </label>
+
+        <label id="puzzleSelectWrap" class="control-field" style="display:none;">
+          <span class="control-label">問題</span>
+          <select id="puzzleSelect" onchange="startSelectedPuzzle()"></select>
+        </label>
+
+        <button type="button" class="btn" onclick="startNewGame()">🔄 最初から</button>
+      </div>
+
+      <div class="assist-group">
+        <label class="toggle-label" title="駒が動ける方向を小さな点で表示します">
+          <input type="checkbox" id="chkDirDots" checked onchange="renderAll()"> 方向印
+        </label>
+        <label class="toggle-label" title="移動先に相手の利きがあるときに警告マークを出します">
+          <input type="checkbox" id="chkDangerAssist" checked onchange="renderAll()"> あぶない警告
+        </label>
+        <label class="toggle-label" title="ヘッダーをコンパクト化し、将棋盤を大きく表示します">
+          <input type="checkbox" id="chkLargeBoard" onchange="toggleLargeBoard()"> ⛶ 大盤面
+        </label>
+        <button type="button" class="btn btn-advice" onclick="requestAiHint()" title="師範AIが本命手・次善手・予想応手を指南します">💡 指南</button>
+        <button type="button" class="btn btn-secondary" onclick="undoMove()" title="1手前に戻します">↩️ 待った</button>
+        <button type="button" id="btnResign" class="btn btn-danger" title="現在の対局を投了します">🏳️ 投了</button>
+      </div>
+    </section>
+
+    <!-- SFC風 リアルタイム形勢判断ゲージ -->
+    <section id="evalBarWrap" class="eval-bar-wrap" aria-label="形勢判断">
+      <div class="eval-header-row">
+        <span class="eval-side-label sente-side">▲ あなた <span id="evalSentePct">50%</span></span>
+        <span id="evalText" class="eval-center-text">⚖️ 形勢：互角 (0)</span>
+        <span class="eval-side-label gote-side"><span id="evalGotePct">50%</span> △ あいて</span>
+      </div>
+      <div class="eval-track">
+        <div id="evalBarSente" class="eval-fill-sente" style="width: 50%;"></div>
+        <div class="eval-center-marker" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- お手本ナビ稼働中バナー -->
+    <div id="naviBanner" class="sub-banner sub-banner-navi">
+      <div class="sub-banner-text">
+        🎯 <strong>お手本ナビ稼働中：</strong><span id="naviTargetTitle" class="banner-highlight"></span>
+        <span class="banner-hint-note">（盤面の黄色い点線枠に指定の駒を動かしてみよう！）</span>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="clearFormationNavi()">× ナビ解除</button>
+    </div>
+
+    <!-- 詰将棋パズルガイドバナー -->
+    <div id="puzzleBanner" class="sub-banner sub-banner-puzzle">
+      <div class="sub-banner-text">
+        🧩 <strong id="puzzleTitleText" class="banner-highlight"></strong>
+        <span id="puzzleRuleText" class="banner-hint-note">毎手「王手」をかけて王様を詰ませよう！</span>
+      </div>
+      <div class="sub-banner-actions">
+        <button type="button" class="btn btn-trophy btn-sm" onclick="showPuzzleHint()">💡 ヒントを見る</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="nextPuzzle()">次の問題 ➡</button>
+      </div>
+    </div>
+
+    <!-- メイン対局ステージ（左：対戦相手＆状況／中央：PS1擬似3D盤面／右：持駒＆棋譜） -->
+    <section class="game-stage" aria-label="将棋対局ステージ">
+      <!-- 左カラム：対戦相手ポートレート・セリフ・あいての駒台・ステータス・発動戦法 -->
+      <aside class="side-column side-column-left">
+        <!-- PS1/SFC風 対戦相手ポートレート＆吹き出しカード -->
+        <div class="opponent-card">
+          <div id="cpuPortraitFrame" class="portrait-frame">
+            <div id="cpuPortraitImg" class="portrait-sprite portrait-idx-0" role="img" aria-label="対戦相手ポートレート"></div>
+            <span id="cpuPortraitBadge" class="portrait-badge">Lv.1</span>
+          </div>
+          <div class="cpu-speech-box">
+            <div class="cpu-speech-header">
+              <span id="cpuSpeechIcon" class="cpu-speech-icon">🐣</span>
+              <span id="cpuSpeechSpeaker" class="cpu-speech-speaker">対戦相手のひとこと</span>
+            </div>
+            <div id="cpuSpeechBubble" class="cpu-speech-bubble">「よろしくおねがいします！楽しく指しましょう！」</div>
+          </div>
+        </div>
+
+        <!-- あいての駒台 -->
+        <div class="komadai komadai-cpu">
+          <div class="komadai-header">
+            <span id="cpuNameLabel">🌱 Lv.1 ひよこ</span>
+            <span class="komadai-sub">△あいての持駒</span>
+          </div>
+          <div id="cpuHand" class="hand-pieces"></div>
+        </div>
+
+        <!-- 手番＆王手・指南アラートボックス -->
+        <div class="status-box">
+          <div id="turnText" class="turn-indicator">▲ あなたの番です</div>
+          <div id="alertBanner" class="alert-banner">動かす駒をえらんでね！</div>
+        </div>
+
+        <!-- 対局中に発動した戦法・囲いタグ -->
+        <div class="active-senpou-box">
+          <div class="panel-heading">⚡ 対局中に発動した戦法・囲い</div>
+          <div id="matchTriggeredList" class="triggered-list">まだありません（図鑑からお手本ナビも使えます！）</div>
+        </div>
+      </aside>
+
+      <!-- 中央カラム：PS1クラス擬似3D 本榧五寸将棋盤 -->
+      <div class="board-stage-center">
+        <div class="board-3d-viewport">
+          <div class="board-wrapper">
+            <div class="board-specular" aria-hidden="true"></div>
+            <div class="suji-coords" aria-hidden="true">
+              <span>９</span><span>８</span><span>７</span><span>６</span><span>５</span><span>４</span><span>３</span><span>２</span><span>１</span>
+            </div>
+            <div class="board-and-dan">
+              <div id="shogiBoard" class="shogi-board" role="grid" aria-label="将棋盤 9×9"></div>
+              <div class="dan-coords" aria-hidden="true">
+                <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>七</span><span>八</span><span>九</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右カラム：自分の駒台＆漆塗り和紙・棋譜履歴パネル -->
+      <aside class="side-column side-column-right">
+        <div class="komadai komadai-player">
+          <div class="komadai-header">
+            <span id="playerNameLabel">▲ あなたの持駒</span>
+            <span class="komadai-sub">タップで打つ</span>
+          </div>
+          <div id="playerHand" class="hand-pieces"></div>
+        </div>
+
+        <div class="kifu-panel">
+          <div class="kifu-header">
+            <span class="panel-heading">📜 棋譜履歴</span>
+            <span class="kifu-hint">クリックで着手確認</span>
+          </div>
+          <ol id="kifuList" class="kifu-list" aria-label="棋譜履歴一覧">
+            <li class="kifu-empty">まだ指し手がありません</li>
+          </ol>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- モーダル1：全320種 大コレクション＆メダル図鑑 -->
+  <div id="trophyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="trophyModalTitle">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div id="trophyModalTitle" class="modal-title">🏆 <span id="cabinetUserName"></span> の大コレクション図鑑（全320種）</div>
+        <button type="button" class="close-btn" onclick="closeModal('trophyModal')" aria-label="閉じる">×</button>
+      </div>
+
+      <!-- メダル獲得カウンター＆コレクター称号バー -->
+      <div id="medalCounterBar" class="medal-counter-bar"></div>
+
+      <div class="stats-overview" id="statsOverview"></div>
+
+      <div class="progress-wrap">
+        <div id="trophyProgressBar" class="progress-bar"></div>
+        <div id="trophyProgressText" class="progress-text">0 / 320 (0%)</div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="cat-tabs" id="catTabs">
+          <button type="button" class="cat-tab active" data-cat="ALL" onclick="setCollectionFilter('ALL')">すべて(320)</button>
+          <button type="button" class="cat-tab" data-cat="IBISHA" onclick="setCollectionFilter('IBISHA')">⚔️ 居飛車(50)</button>
+          <button type="button" class="cat-tab" data-cat="FURIBISHA" onclick="setCollectionFilter('FURIBISHA')">🌪️ 振飛車・奇襲(50)</button>
+          <button type="button" class="cat-tab" data-cat="KAKOI" onclick="setCollectionFilter('KAKOI')">🏯 囲い・陣形(60)</button>
+          <button type="button" class="cat-tab" data-cat="TESUJI" onclick="setCollectionFilter('TESUJI')">⚡ 手筋・妙手(60)</button>
+          <button type="button" class="cat-tab" data-cat="RECORD" onclick="setCollectionFilter('RECORD')">🏆 道場勲章(100)</button>
+        </div>
+        <div class="filter-controls">
+          <input type="text" id="collectionSearch" class="search-input" placeholder="🔍 名前・解説で検索..." oninput="renderTrophyCabinet()">
+          <label class="toggle-label toggle-sm">
+            <input type="checkbox" id="chkOnlyUnlocked" onchange="renderTrophyCabinet()"> 獲得済のみ
+          </label>
+        </div>
+      </div>
+
+      <div class="cabinet-tip">
+        💡 戦法・囲いカードをタップすると<strong>「🎯 盤面でお手本ナビ開始！」</strong>が選べます。盤面が光って作り方を誘導します！
+      </div>
+
+      <div id="trophyCabinet" class="trophy-cabinet"></div>
+    </div>
+  </div>
+
+  <!-- モーダル1-B：戦法・メダル詳細＆お手本ナビ起動 -->
+  <div id="guideDetailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="コレクション詳細">
+    <div class="modal-card modal-card-narrow modal-centered">
+      <div id="guideDetailContent"></div>
+    </div>
+  </div>
+
+  <!-- モーダル2：ユーザー管理＆JSONセーブバックアップ -->
+  <div id="profileModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-card modal-card-medium">
+      <div class="modal-header">
+        <div id="profileModalTitle" class="modal-title">👤 プレイヤー管理＆データ引継ぎ</div>
+        <button type="button" class="close-btn" onclick="closeModal('profileModal')" aria-label="閉じる">×</button>
+      </div>
+
+      <div class="modal-section-lead">あそぶ人を選んでください：</div>
+      <div id="userListContainer" class="user-list"></div>
+
+      <div class="modal-divider-section">
+        <div class="section-subtitle">➕ あたらしいプレイヤーをつくる</div>
+        <div class="new-user-row">
+          <input type="text" id="newUserNameInput" class="text-input" placeholder="なまえ（例：けんた）" maxlength="10">
+          <button type="button" class="btn" onclick="createNewUser()">追加する</button>
+        </div>
+        <div class="avatar-picker" id="avatarPicker"></div>
+      </div>
+
+      <div class="modal-divider-section backup-section">
+        <div class="section-subtitle">💾 セーブデータのバックアップ・引継ぎ（JSON）</div>
+        <p class="backup-note">全プレイヤーの戦績・解放済みメダル320種をJSONファイルとして保存・復元できます。</p>
+        <div class="backup-actions">
+          <button type="button" id="btnExportSave" class="btn btn-secondary">📤 セーブ書き出し (JSON)</button>
+          <button type="button" id="btnImportSave" class="btn btn-trophy">📥 セーブ読み込み (JSON)</button>
+          <input type="file" id="importSaveInput" accept=".json,application/json" hidden>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル3：駒の成り選択 -->
+  <div id="promoteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="promoteModalTitle">
+    <div class="modal-card modal-card-xs modal-centered">
+      <div id="promoteModalTitle" class="modal-title modal-title-center">✨ 駒を「成り」ますか？</div>
+      <p class="promote-desc">成るとパワーアップして動きが強くなります！</p>
+      <div class="promote-actions">
+        <button type="button" class="btn btn-trophy btn-lg" onclick="resolvePromotion(true)">⭕ 成る！</button>
+        <button type="button" class="btn btn-secondary btn-lg" onclick="resolvePromotion(false)">そのまま</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル4：対局終了＆メダル授与式 -->
+  <div id="victoryModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+    <div class="modal-card modal-card-narrow modal-centered">
+      <div id="victoryTitle" class="victory-title">🎉 あなたの勝ち！</div>
+      <div id="victorySub" class="victory-sub"></div>
+      <div id="newlyUnlockedBox" class="newly-unlocked-box"></div>
+      <div class="victory-actions">
+        <button type="button" class="btn btn-trophy" onclick="closeModal('victoryModal'); openTrophyModal();">🏆 320種図鑑を見る</button>
+        <button type="button" class="btn" onclick="closeModal('victoryModal'); startNewGame();">🔥 次の対局へ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル5：漆塗りカスタム確認モーダル（confirm() 完全代替） -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card modal-card-xs modal-centered">
+      <div id="confirmModalTitle" class="modal-title modal-title-center">⚠️ 確認</div>
+      <p id="confirmModalMessage" class="confirm-message">この操作を実行しますか？</p>
+      <div class="confirm-actions">
+        <button type="button" id="confirmModalOk" class="btn btn-danger">はい、実行する</button>
+        <button type="button" id="confirmModalCancel" class="btn btn-secondary">キャンセル</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モジュールスクリプト（CONTRACT.json 読み込み順厳守） -->
+  <script src="js/data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/vfx.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

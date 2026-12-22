@@ -1,0 +1,10 @@
+# Legacy GAS backup & clasp config (kept locally, excluded from GitHub Pages)
+legacy_gas/
+.clasp.json
+appsscript.json
+
+# OS / Editor / Logs
+.DS_Store
+Thumbs.db
+*.log
+node_modules/

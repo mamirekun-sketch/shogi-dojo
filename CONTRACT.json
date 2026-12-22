@@ -1,0 +1,383 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectTitle": "極・木製将棋道場 〜全320種大図鑑＆30段階AI〜",
+  "hostingTarget": "GitHub Pages (Static HTML/CSS/JS, No GAS dependencies, No ES Module CORS issues)",
+  "scriptLoadOrder": [
+    "js/data.js",
+    "js/engine.js",
+    "js/audio.js",
+    "js/vfx.js",
+    "js/main.js"
+  ],
+  "files": {
+    "html": ["index.html"],
+    "css": ["css/style.css"],
+    "js": [
+      "js/data.js",
+      "js/engine.js",
+      "js/ai-worker.js",
+      "js/audio.js",
+      "js/vfx.js",
+      "js/main.js"
+    ],
+    "images": [
+      "assets/images/bg_dojo_normal.png",
+      "assets/images/bg_dojo_dan.png",
+      "assets/images/bg_dojo_boss.png",
+      "assets/images/tex_kaya_board.png",
+      "assets/images/tex_tsuge_piece.png",
+      "assets/images/portraits_sheet.png",
+      "assets/images/medals_sheet.png"
+    ],
+    "audio": [
+      "assets/audio/bgm_normal.mp3",
+      "assets/audio/bgm_tense.mp3",
+      "assets/audio/bgm_boss.mp3",
+      "assets/audio/bgm_victory.mp3"
+    ]
+  },
+  "namespaces": {
+    "SHOGI_DATA": {
+      "file": "js/data.js",
+      "host": "globalThis / window / self (Browser & Web Worker compatible)",
+      "exports": {
+        "AI_LEVELS": "Object<number, AiLevelConfig> (keys 1..30; includes legacy fields + stageId, portraitIdx, auraColor, frameStyle, bgmTrack)",
+        "AI_OPENING_BOOKS": "Object<string, Array<[toSuji, toDan, pieceType, fromSuji, fromDan]>> (10 styles: IBISHA, FURIBISHA, NAKABISHA, YAGURA, ANAGUMA, SHIKEN, KAKUGAWARI, SANGEN, MIGIGYOKU, MASTER)",
+        "PIECE_DEFS": "Object<string, PieceDef> (14 piece types: FU, KY, KE, GI, KI, KA, HI, OU, TO, NY, NK, NG, UM, RY)",
+        "PIECE_PST": "Object<string, number[9][9]> (14 piece types)",
+        "TSUME_PUZZLES": "Array<PuzzleDef> (10 puzzles: pz_1..pz_10)",
+        "TROPHY_CATALOG": "Array<TrophyDef> (320 items: IBISHA:50, FURIBISHA:50, KAKOI:60, TESUJI:60, RECORD:100; includes medalPoints, medalSpriteIdx, emblemSpriteIdx)",
+        "TROPHY_BY_ID": "Object<string, TrophyDef> (O(1) lookup map)",
+        "MEDAL_TIERS": "Object<'bronze'|'silver'|'gold'|'legend', MedalTierDef> (points: 1, 3, 5, 10)",
+        "MEDAL_SPRITES": "Array<MedalSpriteDef> (8 slots, 4x2 grid for medals_sheet.png)",
+        "CATEGORY_EMBLEMS": "Object<'IBISHA'|'FURIBISHA'|'KAKOI'|'TESUJI'|'RECORD', CategoryEmblemDef>",
+        "MEDAL_COLLECTOR_RANKS": "Array<{ minPoints, title, icon }>",
+        "DOJO_STAGES": "Object<'normal'|'dan'|'boss', StageDef>",
+        "PORTRAIT_SPRITES": "Array<PortraitSpriteDef> (8 slots, 4x2 grid for portraits_sheet.png)",
+        "AVATAR_OPTIONS": "Array<string> (12 avatars)",
+        "BGM_TRACKS": "Object<'normal'|'tense'|'boss'|'victory', BgmTrackDef>",
+        "BGM_RULES": "{ bossMinLevel: 16, bossKeepMinLevel: 25, tenseMoveThreshold: 45, tenseEvalThreshold: 500, crossfadeMs: 900 }",
+        "ASSET_PATHS": "{ images: Object<string, string>, audio: Object<string, string> }",
+        "STORAGE_KEYS": "{ SAVE_DATA: 'SHOGI_DOJO_STATE_V2', LEGACY_SAVE_DATA: 'SHOGI_DOJO_STATE', AUDIO_SETTINGS: 'SHOGI_DOJO_AUDIO_V1' }"
+      },
+      "legacyGlobals": [
+        "AI_LEVELS",
+        "AI_OPENING_BOOKS",
+        "PIECE_DEFS",
+        "PIECE_PST",
+        "TSUME_PUZZLES",
+        "TROPHY_CATALOG",
+        "AVATAR_OPTIONS"
+      ]
+    },
+    "SHOGI_ENGINE": {
+      "file": "js/engine.js",
+      "host": "globalThis / window / self (Browser & Web Worker compatible; zero DOM dependencies)",
+      "boardCoordinates": {
+        "x": "0..8 (0 = 9筋, 8 = 1筋; suji = 9 - x)",
+        "y": "0..8 (0 = 一段, 8 = 九段; dan = y + 1)",
+        "cell": "null | { type: string, owner: 'SENTE'|'GOTE' }",
+        "hands": "{ SENTE: Object<PieceType, number>, GOTE: Object<PieceType, number> }",
+        "move": "{ isDrop: boolean, fromX?: number, fromY?: number, toX: number, toY: number, type?: string, dropType?: string, promote?: boolean, mustPromote?: boolean, canPromote?: boolean }"
+      },
+      "functions": {
+        "createInitialBoard": {
+          "args": ["handicap: 'none'|'rook_bishop'|'rook'|'bishop'|'four_piece'"],
+          "returns": "Board (9x9 array)"
+        },
+        "cloneState": {
+          "args": ["b: Board", "h: Hands"],
+          "returns": "{ b: Board, h: Hands }"
+        },
+        "getBaseType": {
+          "args": ["type: string"],
+          "returns": "string"
+        },
+        "hasUnpromotedPawnInColumn": {
+          "args": ["b: Board", "side: 'SENTE'|'GOTE'", "x: number"],
+          "returns": "boolean"
+        },
+        "findKing": {
+          "args": ["b: Board", "side: 'SENTE'|'GOTE'"],
+          "returns": "{ x: number, y: number } | null"
+        },
+        "isKingInCheck": {
+          "args": ["b: Board", "h: Hands", "side: 'SENTE'|'GOTE'"],
+          "returns": "boolean"
+        },
+        "generatePseudoMoves": {
+          "args": ["b: Board", "h: Hands", "side: 'SENTE'|'GOTE'"],
+          "returns": "Move[]"
+        },
+        "generateTacticalMoves": {
+          "args": ["b: Board", "h: Hands", "side: 'SENTE'|'GOTE'"],
+          "returns": "Move[]"
+        },
+        "generateLegalMoves": {
+          "args": ["b: Board", "h: Hands", "side: 'SENTE'|'GOTE'"],
+          "returns": "Move[]"
+        },
+        "applyMoveOnClone": {
+          "args": ["state: { b: Board, h: Hands }", "move: Move", "side: 'SENTE'|'GOTE'"],
+          "returns": "void (mutates state in place)"
+        },
+        "computeAttackMap": {
+          "args": ["b: Board", "side: 'SENTE'|'GOTE'"],
+          "returns": "AttackCell[9][9] ({ count: number, minVal: number })"
+        },
+        "evaluateCaptureSEE": {
+          "args": ["b: Board", "move: Move", "side: 'SENTE'|'GOTE'"],
+          "returns": "number"
+        },
+        "isSquareDangerousAfterMove": {
+          "args": ["b: Board", "h: Hands", "side: 'SENTE'|'GOTE'", "move: Move"],
+          "returns": "boolean"
+        },
+        "evaluatePosition": {
+          "args": ["b: Board", "h: Hands", "moveCount?: number", "lvConfig?: AiLevelConfig|null"],
+          "returns": "number (positive = GOTE advantage, negative = SENTE advantage)"
+        },
+        "findForcedMate": {
+          "args": ["b: Board", "h: Hands", "side: 'SENTE'|'GOTE'", "maxPly?: number"],
+          "returns": "Move | null"
+        },
+        "chooseAIMove": {
+          "args": ["b: Board", "h: Hands", "level: number", "moveCount: number"],
+          "returns": "Move | null"
+        },
+        "getBestHintMoveForPlayer": {
+          "args": ["b: Board", "h: Hands", "moveCount: number", "isPuzzle?: boolean"],
+          "returns": "HintBundle | null ({ move, notation, reason, expectedReply, expectedReplyNotation, secondaryMove, secondaryNotation, secondaryReason, isMate, dangerWarning })"
+        },
+        "checkPlayerBlunderRisk": {
+          "args": ["b: Board", "h: Hands"],
+          "returns": "BlunderRisk[] ({ x, y, type, kanji, val })"
+        },
+        "formatMoveNotation": {
+          "args": ["b: Board", "move: Move", "side: 'SENTE'|'GOTE'"],
+          "returns": "string (e.g. '▲７六歩(7七)', '△５二金打')"
+        },
+        "scanCollectionsForSide": {
+          "args": ["b: Board", "h: Hands", "side: 'SENTE'|'GOTE'", "context: { moveCount: number, lastPlayerMoveObj?: object|null, playerOuteCount?: number, alreadyTriggeredSet?: Set<string> }"],
+          "returns": "TrophyDef[]"
+        },
+        "computeMedalSummary": {
+          "args": ["unlockedIds: string[]"],
+          "returns": "{ totalUnlocked: number, totalCatalog: number, counts: { bronze: number, silver: number, gold: number, legend: number }, totalPoints: number, collectorRank: { minPoints: number, title: string, icon: string } }"
+        },
+        "evaluateMatchEndRecords": {
+          "args": ["user: UserProfile", "matchStats: { winner: 'SENTE'|'GOTE', isResign?: boolean, isPuzzle?: boolean, puzzleId?: string, level?: number, handicap?: string, moveCount: number, usedUndo: boolean, usedPromote: boolean, usedDrop: boolean, lostPlayerPieceCount: number, lostMajorPiece: boolean, naviCompleted?: boolean }"],
+          "returns": "string[] (newly earned RECORD trophy IDs)"
+        },
+        "computeRankTitle": {
+          "args": ["user: UserProfile"],
+          "returns": "string"
+        },
+        "validateAndMigrateSaveData": {
+          "args": ["rawObj: any"],
+          "returns": "{ ok: boolean, data?: AppSaveData, error?: string }"
+        }
+      }
+    },
+    "AI_WORKER": {
+      "file": "js/ai-worker.js",
+      "importScripts": ["data.js", "engine.js"],
+      "requests": {
+        "CHOOSE_MOVE": {
+          "reqId": "number | string",
+          "type": "'CHOOSE_MOVE'",
+          "board": "Board",
+          "hands": "Hands",
+          "level": "number (1..30)",
+          "moveCount": "number"
+        },
+        "COMPUTE_HINT": {
+          "reqId": "number | string",
+          "type": "'COMPUTE_HINT'",
+          "board": "Board",
+          "hands": "Hands",
+          "moveCount": "number",
+          "isPuzzle": "boolean"
+        }
+      },
+      "responses": {
+        "CHOOSE_MOVE_RESULT": {
+          "reqId": "number | string",
+          "type": "'CHOOSE_MOVE_RESULT'",
+          "move": "Move | null"
+        },
+        "HINT_RESULT": {
+          "reqId": "number | string",
+          "type": "'HINT_RESULT'",
+          "hintBundle": "HintBundle | null"
+        },
+        "ERROR": {
+          "reqId": "number | string",
+          "type": "'ERROR'",
+          "message": "string"
+        }
+      },
+      "fallbackPolicy": "main.js MUST fall back seamlessly to main-thread SHOGI_ENGINE execution via requestAnimationFrame + setTimeout(50) if new Worker('js/ai-worker.js') fails (e.g. file:// origin)."
+    },
+    "SHOGI_AUDIO": {
+      "file": "js/audio.js",
+      "host": "window.SHOGI_AUDIO",
+      "methods": {
+        "init": { "args": [], "returns": "void" },
+        "playBgm": { "args": ["trackId: 'normal'|'tense'|'boss'|'victory'|'none'"], "returns": "void" },
+        "setBgmVolume": { "args": ["v: number (0.0..1.0)"], "returns": "void" },
+        "setSeVolume": { "args": ["v: number (0.0..1.0)"], "returns": "void" },
+        "toggleMute": { "args": [], "returns": "boolean (new muted state)" },
+        "getSettings": { "args": [], "returns": "{ bgmVolume: number, seVolume: number, muted: boolean, currentTrack: string }" },
+        "playKomaPickup": { "args": [], "returns": "void" },
+        "playKomaSound": { "args": ["intensity?: 'normal'|'capture'|'strong'|'check'"], "returns": "void" },
+        "playCheckSound": { "args": [], "returns": "void" },
+        "playPromoteSound": { "args": [], "returns": "void" },
+        "playCutinSound": { "args": ["isNewUnlock?: boolean"], "returns": "void" },
+        "playMedalSound": { "args": ["rarity?: 'bronze'|'silver'|'gold'|'legend'"], "returns": "void" },
+        "playFanfareSound": { "args": [], "returns": "void" },
+        "playDefeatSound": { "args": [], "returns": "void" },
+        "playUiSound": { "args": ["kind: 'click'|'cancel'|'undo'|'hint'|'warn'|'page'"], "returns": "void" }
+      }
+    },
+    "SHOGI_VFX": {
+      "file": "js/vfx.js",
+      "host": "window.SHOGI_VFX",
+      "methods": {
+        "init": { "args": ["canvasEl: HTMLCanvasElement"], "returns": "void" },
+        "setAmbientTheme": { "args": ["stageId: 'normal'|'dan'|'boss'"], "returns": "void" },
+        "emitKomaImpact": { "args": ["screenX: number", "screenY: number", "intensity?: 'normal'|'capture'|'strong'|'check'"], "returns": "void" },
+        "emitPromoteBurst": { "args": ["screenX: number", "screenY: number", "isMajor?: boolean"], "returns": "void" },
+        "emitCheckFlash": { "args": ["kingScreenX: number", "kingScreenY: number"], "returns": "void" },
+        "emitMedalBurst": { "args": ["rarity?: 'bronze'|'silver'|'gold'|'legend'"], "returns": "void" },
+        "showStamp": { "args": ["text: string", "colorType?: 'win'|'mate'|'lose'|'resign'"], "returns": "void" },
+        "showCutin": { "args": ["item: TrophyDef", "isNew: boolean", "isAI?: boolean"], "returns": "void" }
+      }
+    }
+  },
+  "spriteSheets": {
+    "portraits_sheet.png": {
+      "path": "assets/images/portraits_sheet.png",
+      "grid": { "cols": 4, "rows": 2, "total": 8 },
+      "cssBackgroundSize": "400% 200%",
+      "slots": [
+        { "idx": 0, "col": 0, "row": 0, "bgPos": "0% 0%", "levels": "1-5", "desc": "入門動物（ひよこ・うさぎ系）" },
+        { "idx": 1, "col": 1, "row": 0, "bgPos": "33.3333% 0%", "levels": "6-10", "desc": "初級動物（しばいぬ・きつね系）" },
+        { "idx": 2, "col": 2, "row": 0, "bgPos": "66.6667% 0%", "levels": "11-15", "desc": "中級猛獣（おおかみ・ひぐま系）" },
+        { "idx": 3, "col": 3, "row": 0, "bgPos": "100% 0%", "levels": "16-19", "desc": "有段者（黒豹・猛虎・剣豪系）" },
+        { "idx": 4, "col": 0, "row": 1, "bgPos": "0% 100%", "levels": "20-23", "desc": "天狗・鳳凰の達人" },
+        { "idx": 5, "col": 1, "row": 1, "bgPos": "33.3333% 100%", "levels": "24-27", "desc": "四神（白虎・青龍・朱雀・玄武）" },
+        { "idx": 6, "col": 2, "row": 1, "bgPos": "66.6667% 100%", "levels": "28-30", "desc": "将棋鬼神（最高峰）" },
+        { "idx": 7, "col": 3, "row": 1, "bgPos": "100% 100%", "levels": "guide", "desc": "道場師範（詰将棋・指南担当）" }
+      ]
+    },
+    "medals_sheet.png": {
+      "path": "assets/images/medals_sheet.png",
+      "grid": { "cols": 4, "rows": 2, "total": 8 },
+      "cssBackgroundSize": "400% 200%",
+      "slots": [
+        { "idx": 0, "col": 0, "row": 0, "bgPos": "0% 0%", "key": "bronze", "desc": "銅メダル" },
+        { "idx": 1, "col": 1, "row": 0, "bgPos": "33.3333% 0%", "key": "silver", "desc": "銀メダル" },
+        { "idx": 2, "col": 2, "row": 0, "bgPos": "66.6667% 0%", "key": "gold", "desc": "金メダル" },
+        { "idx": 3, "col": 3, "row": 0, "bgPos": "100% 0%", "key": "legend", "desc": "極・王冠メダル" },
+        { "idx": 4, "col": 0, "row": 1, "bgPos": "0% 100%", "key": "IBISHA", "desc": "居飛車・双剣紋章" },
+        { "idx": 5, "col": 1, "row": 1, "bgPos": "33.3333% 100%", "key": "FURIBISHA", "desc": "振飛車・疾風扇子紋章" },
+        { "idx": 6, "col": 2, "row": 1, "bgPos": "66.6667% 100%", "key": "KAKOI", "desc": "囲い・黄金城郭紋章" },
+        { "idx": 7, "col": 3, "row": 1, "bgPos": "100% 100%", "key": "TESUJI", "desc": "手筋・雷光勾玉紋章" }
+      ]
+    }
+  },
+  "domIds": {
+    "core": [
+      "appHeader",
+      "syncStatus",
+      "headerAvatar",
+      "headerName",
+      "headerRank",
+      "headerMedalSummary",
+      "vfxCanvas",
+      "cutinOverlay",
+      "stampOverlay",
+      "toastContainer"
+    ],
+    "controls": [
+      "gameModeSelect",
+      "aiLevelWrap",
+      "aiLevelSelect",
+      "handicapWrap",
+      "handicapSelect",
+      "puzzleSelectWrap",
+      "puzzleSelect",
+      "chkDirDots",
+      "chkDangerAssist",
+      "chkLargeBoard",
+      "btnResign",
+      "btnMuteToggle",
+      "bgmVolumeSlider",
+      "seVolumeSlider"
+    ],
+    "gameStage": [
+      "evalBarWrap",
+      "evalSentePct",
+      "evalText",
+      "evalGotePct",
+      "evalBarSente",
+      "naviBanner",
+      "naviTargetTitle",
+      "puzzleBanner",
+      "puzzleTitleText",
+      "puzzleRuleText",
+      "cpuPortraitFrame",
+      "cpuPortraitImg",
+      "cpuPortraitBadge",
+      "cpuNameLabel",
+      "cpuHand",
+      "cpuSpeechIcon",
+      "cpuSpeechSpeaker",
+      "cpuSpeechBubble",
+      "turnText",
+      "alertBanner",
+      "matchTriggeredList",
+      "shogiBoard",
+      "playerNameLabel",
+      "playerHand",
+      "kifuList"
+    ],
+    "modals": [
+      "trophyModal",
+      "cabinetUserName",
+      "statsOverview",
+      "medalCounterBar",
+      "trophyProgressBar",
+      "trophyProgressText",
+      "catTabs",
+      "collectionSearch",
+      "chkOnlyUnlocked",
+      "trophyCabinet",
+      "guideDetailModal",
+      "guideDetailContent",
+      "profileModal",
+      "userListContainer",
+      "newUserNameInput",
+      "avatarPicker",
+      "btnExportSave",
+      "btnImportSave",
+      "importSaveInput",
+      "promoteModal",
+      "victoryModal",
+      "victoryTitle",
+      "victorySub",
+      "newlyUnlockedBox",
+      "confirmModal",
+      "confirmModalTitle",
+      "confirmModalMessage",
+      "confirmModalOk",
+      "confirmModalCancel"
+    ]
+  },
+  "uiRules": {
+    "forbidBrowserDialogs": "alert() and confirm() are strictly forbidden. Use custom toast notifications and #confirmModal.",
+    "vfxCanvasPointerEvents": "pointer-events: none; position: fixed; inset: 0; z-index: 900;",
+    "saveDataKey": "SHOGI_DOJO_STATE_V2"
+  }
+}
